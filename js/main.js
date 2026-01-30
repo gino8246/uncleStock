@@ -30,11 +30,18 @@ const elements = {
     btnConfirmAddRecord: document.getElementById('btn-confirm-add-record'),
     btnExport: document.getElementById('btn-export'),
     btnImport: document.getElementById('btn-import'),
-    fileImport: document.getElementById('file-import'),
+    btnCopyExport: document.getElementById('btn-copy-export'),
+    btnConfirmImport: document.getElementById('btn-confirm-import'),
 
     // Modals
     modalAddStock: document.getElementById('modal-add-stock'),
     modalAddRecord: document.getElementById('modal-add-record'),
+    modalExport: document.getElementById('modal-export'),
+    modalImport: document.getElementById('modal-import'),
+
+    // Textareas
+    exportData: document.getElementById('export-data'),
+    importData: document.getElementById('import-data'),
 
     // Inputs
     inputStockName: document.getElementById('input-stock-name'),
@@ -302,79 +309,77 @@ function exportData() {
         return;
     }
 
-    const exportData = {
+    const exportObj = {
         version: '1.0',
         exportDate: new Date().toISOString(),
         data: appState
     };
 
-    const jsonString = JSON.stringify(exportData, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
-    const filename = `uncleStock_backup_${dateStr}.json`;
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    alert('資料匯出成功！');
+    const jsonString = JSON.stringify(exportObj);
+    elements.exportData.value = jsonString;
+    openModal(elements.modalExport);
 }
 
-function importData(file) {
-    const reader = new FileReader();
+function copyExportData() {
+    elements.exportData.select();
+    elements.exportData.setSelectionRange(0, 99999); // 手機支援
 
-    reader.onload = function(e) {
-        try {
-            const importedData = JSON.parse(e.target.result);
+    navigator.clipboard.writeText(elements.exportData.value).then(() => {
+        alert('已複製到剪貼簿！');
+    }).catch(() => {
+        // 備用方案
+        document.execCommand('copy');
+        alert('已複製到剪貼簿！');
+    });
+}
 
-            // 驗證資料格式
-            if (!importedData.data || !Array.isArray(importedData.data.stocks)) {
-                throw new Error('無效的資料格式');
-            }
+function importData() {
+    const jsonString = elements.importData.value.trim();
 
-            // 確認是否覆蓋現有資料
-            if (appState.stocks.length > 0) {
-                if (!confirm('匯入將覆蓋現有資料，確定要繼續嗎？')) {
-                    return;
-                }
-            }
+    if (!jsonString) {
+        alert('請貼上備份代碼');
+        return;
+    }
 
-            // 匯入資料
-            appState = importedData.data;
+    try {
+        const importedData = JSON.parse(jsonString);
 
-            // 確保 currentStockId 有效
-            if (appState.stocks.length > 0) {
-                const currentExists = appState.stocks.some(s => s.id === appState.currentStockId);
-                if (!currentExists) {
-                    appState.currentStockId = appState.stocks[0].id;
-                }
-            } else {
-                appState.currentStockId = null;
-            }
-
-            saveData();
-            renderTabs();
-            renderContent();
-
-            alert('資料匯入成功！');
-        } catch (error) {
-            console.error('匯入失敗:', error);
-            alert('匯入失敗：檔案格式不正確');
+        // 驗證資料格式
+        if (!importedData.data || !Array.isArray(importedData.data.stocks)) {
+            throw new Error('無效的資料格式');
         }
-    };
 
-    reader.onerror = function() {
-        alert('讀取檔案失敗');
-    };
+        // 確認是否覆蓋現有資料
+        if (appState.stocks.length > 0) {
+            if (!confirm('匯入將覆蓋現有資料，確定要繼續嗎？')) {
+                return;
+            }
+        }
 
-    reader.readAsText(file);
+        // 匯入資料
+        appState = importedData.data;
+
+        // 確保 currentStockId 有效
+        if (appState.stocks.length > 0) {
+            const currentExists = appState.stocks.some(s => s.id === appState.currentStockId);
+            if (!currentExists) {
+                appState.currentStockId = appState.stocks[0].id;
+            }
+        } else {
+            appState.currentStockId = null;
+        }
+
+        saveData();
+        renderTabs();
+        renderContent();
+
+        closeModal(elements.modalImport);
+        elements.importData.value = '';
+        alert('資料匯入成功！');
+    } catch (error) {
+        console.error('匯入失敗:', error);
+        alert('匯入失敗：代碼格式不正確');
+    }
 }
 
 // ===== Modal 控制 =====
@@ -502,18 +507,19 @@ function bindEvents() {
         exportData();
     });
 
-    // 匯入按鈕
-    elements.btnImport.addEventListener('click', () => {
-        elements.fileImport.click();
+    // 複製匯出資料按鈕
+    elements.btnCopyExport.addEventListener('click', () => {
+        copyExportData();
     });
 
-    // 檔案選擇
-    elements.fileImport.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            importData(file);
-            // 清空 input 以便可以再次選擇相同檔案
-            e.target.value = '';
-        }
+    // 匯入按鈕
+    elements.btnImport.addEventListener('click', () => {
+        elements.importData.value = '';
+        openModal(elements.modalImport);
+    });
+
+    // 確認匯入按鈕
+    elements.btnConfirmImport.addEventListener('click', () => {
+        importData();
     });
 }

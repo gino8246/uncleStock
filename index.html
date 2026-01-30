@@ -16,7 +16,6 @@
                 <button id="btn-import" class="btn-header" title="匯入資料">匯入</button>
                 <button id="btn-add-stock" class="btn-icon" title="新增股票">+</button>
             </div>
-            <input type="file" id="file-import" accept=".json" style="display: none;">
         </header>
 
         <!-- Stock Tabs -->
@@ -100,6 +99,42 @@
             <div class="modal-footer">
                 <button class="btn-secondary" data-close="modal-add-record">取消</button>
                 <button id="btn-confirm-add-record" class="btn-primary">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 匯出資料 Modal -->
+    <div id="modal-export" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>匯出資料</h3>
+                <button class="btn-close" data-close="modal-export">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-hint">複製以下代碼保存：</p>
+                <textarea id="export-data" class="data-textarea" readonly></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-copy-export" class="btn-primary">複製代碼</button>
+                <button class="btn-secondary" data-close="modal-export">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 匯入資料 Modal -->
+    <div id="modal-import" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>匯入資料</h3>
+                <button class="btn-close" data-close="modal-import">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-hint">貼上備份代碼：</p>
+                <textarea id="import-data" class="data-textarea" placeholder="在此貼上匯出的代碼..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" data-close="modal-import">取消</button>
+                <button id="btn-confirm-import" class="btn-primary">確認匯入</button>
             </div>
         </div>
     </div>

@@ -256,7 +256,7 @@ function addRecord(high, low, ma5, ma20_30min) {
 
     const now = new Date();
     const date = now.toISOString().split('T')[0];
-    const time = now.toTimeString().split(' ')[0].substring(0, 5);
+    const time = now.toTimeString().split(' ')[0].substring(0, 8);
 
     const avgPrice = calculateAvgPrice(
         parseFloat(high),

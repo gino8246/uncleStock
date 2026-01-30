@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Uncle Stock - 股票均價追蹤</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>Uncle Stock</h1>
+            <div class="header-buttons">
+                <button id="btn-export" class="btn-header" title="匯出資料">匯出</button>
+                <button id="btn-import" class="btn-header" title="匯入資料">匯入</button>
+                <button id="btn-add-stock" class="btn-icon" title="新增股票">+</button>
+            </div>
+            <input type="file" id="file-import" accept=".json" style="display: none;">
+        </header>
+
+        <!-- Stock Tabs -->
+        <nav class="stock-tabs">
+            <div class="tabs-container" id="tabs-container">
+                <!-- 動態產生的股票頁籤 -->
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- 無股票時顯示 -->
+            <div id="empty-state" class="empty-state">
+                <p>尚未建立任何股票</p>
+                <p>點擊右上角 + 新增股票</p>
+            </div>
+
+            <!-- 股票資料區 -->
+            <div id="stock-content" class="stock-content" style="display: none;">
+                <div class="content-header">
+                    <h2 id="current-stock-name">股票名稱</h2>
+                    <div class="header-actions">
+                        <button id="btn-add-record" class="btn-primary">新增資料</button>
+                        <button id="btn-delete-stock" class="btn-danger btn-small">刪除股票</button>
+                    </div>
+                </div>
+
+                <!-- 資料列表 -->
+                <div class="records-list" id="records-list">
+                    <!-- 動態產生的資料列表 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 新增股票 Modal -->
+    <div id="modal-add-stock" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增股票</h3>
+                <button class="btn-close" data-close="modal-add-stock">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="input-stock-name">股票名稱/代號</label>
+                    <input type="text" id="input-stock-name" placeholder="例：2330 台積電">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" data-close="modal-add-stock">取消</button>
+                <button id="btn-confirm-add-stock" class="btn-primary">確認新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增資料 Modal -->
+    <div id="modal-add-record" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增資料</h3>
+                <button class="btn-close" data-close="modal-add-record">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="input-high">當日最高價</label>
+                    <input type="number" id="input-high" step="0.01" placeholder="輸入最高價">
+                </div>
+                <div class="form-group">
+                    <label for="input-low">當日最低價</label>
+                    <input type="number" id="input-low" step="0.01" placeholder="輸入最低價">
+                </div>
+                <div class="form-group">
+                    <label for="input-ma5">5日線</label>
+                    <input type="number" id="input-ma5" step="0.01" placeholder="輸入5日線">
+                </div>
+                <div class="form-group">
+                    <label for="input-ma20-30min">30分20MA</label>
+                    <input type="number" id="input-ma20-30min" step="0.01" placeholder="輸入30分20MA">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" data-close="modal-add-record">取消</button>
+                <button id="btn-confirm-add-record" class="btn-primary">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
